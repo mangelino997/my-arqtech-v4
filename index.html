@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ARQ-TECH Argentina | Construccion 360</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0E0C0A;
+  --bg2:#141210;
+  --bg3:#1A1714;
+  --paper:#F2EDE4;
+  --paper2:#E8E0D3;
+  --ink:#0E0C0A;
+  --white:#FAF8F5;
+  --warm:#C8722A;
+  --warm2:#E8A45A;
+  --warm-glow:rgba(200,114,42,0.15);
+  --sofi:#D4622A;
+  --sofi2:#FF8A4C;
+  --sofi-glow:rgba(212,98,42,0.2);
+  --op:#B8924A;
+  --op2:#E8C87A;
+  --op-glow:rgba(184,146,74,0.2);
+  --retys:#2A6B4A;
+  --retys2:#4ACA8A;
+  --retys-glow:rgba(42,107,74,0.2);
+  --mono:'DM Mono',monospace;
+  --sans:'Space Grotesk',sans-serif;
+  --display:'Bebas Neue',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{overflow-x:hidden;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:var(--sans);overflow-x:hidden;cursor:none}
+
+/* CUSTOM CURSOR */
+.cursor{position:fixed;top:0;left:0;z-index:9999;pointer-events:none}
+.cursor-dot{width:8px;height:8px;background:var(--warm);border-radius:50%;transform:translate(-50%,-50%);transition:transform .1s ease,background .3s ease}
+.cursor-ring{width:36px;height:36px;border:1.5px solid rgba(200,114,42,.5);border-radius:50%;transform:translate(-50%,-50%);transition:transform .25s cubic-bezier(.16,1,.3,1),width .3s,height .3s,border-color .3s}
+body:has(a:hover) .cursor-ring{width:52px;height:52px;border-color:var(--warm)}
+body:has(button:hover) .cursor-ring{width:52px;height:52px;border-color:var(--warm)}
+
+/* CANVAS IMMERSIVE */
+#stage{position:fixed;inset:0;z-index:0;pointer-events:none}
+#bg-canvas{width:100%;height:100%;display:block}
+#vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(14,12,10,.85) 100%);pointer-events:none}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.25rem 1.5rem;
+  border-bottom:1px solid rgba(255,255,255,.05);
+  background:rgba(14,12,10,.7);
+  backdrop-filter:blur(20px);
+  transition:all .4s ease;
+}
+nav.scrolled{padding:1rem 1.5rem;background:rgba(14,12,10,.92)}
+.nav-logo{
+  font-family:var(--display);letter-spacing:.08em;font-size:1.3rem;
+  color:var(--white);display:flex;align-items:center;gap:.5rem;
+}
+.nav-logo-accent{color:var(--warm)}
+.nav-tag{
+  font-family:var(--mono);font-size:.6rem;color:rgba(255,255,255,.3);
+  letter-spacing:.12em;text-transform:uppercase;
+  border:1px solid rgba(255,255,255,.1);padding:.2rem .5rem;border-radius:4px;
+  display:none;
+}
+@media(min-width:500px){.nav-tag{display:block}}
+.nav-cta{
+  display:flex;align-items:center;gap:.5rem;
+  padding:.55rem 1.2rem;
+  background:var(--warm);color:var(--bg);
+  font-family:var(--sans);font-weight:700;font-size:.75rem;letter-spacing:.04em;
+  border-radius:6px;text-decoration:none;
+  transition:all .25s cubic-bezier(.34,1.56,.64,1);
+}
+.nav-cta:hover{background:var(--warm2);transform:scale(1.04)}
+
+/* HERO */
+#hero{
+  position:relative;z-index:10;
+  min-height:100svh;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:1.5rem 1.5rem 3rem;
+  overflow:hidden;
+}
+.hero-top-tag{
+  position:absolute;top:5.5rem;left:1.5rem;
+  font-family:var(--mono);font-size:.62rem;color:rgba(255,255,255,.25);
+  letter-spacing:.1em;text-transform:uppercase;
+  display:flex;align-items:center;gap:.75rem;
+}
+.hero-top-tag::before{content:'';width:30px;height:1px;background:rgba(255,255,255,.2)}
+.hero-index{
+  position:absolute;top:5.5rem;right:1.5rem;
+  font-family:var(--display);font-size:6rem;color:rgba(255,255,255,.04);
+  line-height:1;pointer-events:none;
+  animation:fadeIn 2s 1s ease both;
+}
+.hero-kicker{
+  font-family:var(--mono);font-size:.65rem;color:var(--warm2);
+  letter-spacing:.14em;text-transform:uppercase;
+  margin-bottom:1rem;
+  opacity:0;animation:slideUp .8s .4s ease both;
+  display:flex;align-items:center;gap:.6rem;
+}
+.hero-kicker::before{content:'';width:20px;height:1px;background:var(--warm2)}
+.hero-h1{
+  font-family:var(--display);
+  font-size:clamp(4rem,16vw,9rem);
+  line-height:.88;letter-spacing:.02em;
+  color:var(--white);
+  opacity:0;animation:slideUp .9s .55s ease both;
+  position:relative;
+}
+.hero-h1 .stroke{
+  -webkit-text-stroke:1.5px var(--warm);
+  color:transparent;
+}
+.hero-sub-row{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;
+  margin-top:2rem;
+  opacity:0;animation:slideUp .8s .75s ease both;
+}
+.hero-sub{
+  font-size:.9rem;color:rgba(255,255,255,.5);line-height:1.7;max-width:22rem;
+  font-weight:300;
+}
+.hero-scroll-indicator{
+  display:flex;flex-direction:column;align-items:center;gap:.4rem;
+  flex-shrink:0;
+}
+.hero-scroll-indicator span{font-family:var(--mono);font-size:.55rem;color:rgba(255,255,255,.2);letter-spacing:.12em;writing-mode:vertical-rl}
+.scroll-track{width:1px;height:48px;background:rgba(255,255,255,.1);position:relative;overflow:hidden}
+.scroll-thumb{position:absolute;top:-100%;width:100%;height:40%;background:var(--warm);animation:scrollThumb 2s infinite ease-in-out}
+@keyframes scrollThumb{0%{top:-50%}100%{top:150%}}
+.hero-actions{
+  display:flex;flex-direction:column;gap:.75rem;
+  margin-top:2rem;
+  opacity:0;animation:slideUp .8s .9s ease both;
+}
+.btn-main{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 1.5rem;
+  background:var(--warm);color:var(--bg);
+  font-family:var(--sans);font-weight:700;font-size:.88rem;
+  border-radius:8px;text-decoration:none;
+  transition:all .3s cubic-bezier(.34,1.56,.64,1);
+  border:none;cursor:pointer;width:100%;
+}
+.btn-main:hover{background:var(--warm2);transform:translateX(4px)}
+.btn-ghost{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 1.5rem;
+  background:transparent;color:rgba(255,255,255,.5);
+  font-family:var(--sans);font-weight:500;font-size:.88rem;
+  border-radius:8px;text-decoration:none;
+  border:1px solid rgba(255,255,255,.1);
+  transition:all .25s ease;width:100%;cursor:pointer;
+}
+.btn-ghost:hover{border-color:rgba(255,255,255,.3);color:var(--white)}
+.btn-arrow{font-size:1rem;transition:transform .25s}
+.btn-main:hover .btn-arrow{transform:translateX(4px)}
+.btn-ghost:hover .btn-arrow{transform:translateX(4px)}
+
+/* STATS STRIP */
+#stats{
+  position:relative;z-index:10;
+  padding:0 1.5rem;
+}
+.stats-strip{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:12px;overflow:hidden;
+  background:rgba(255,255,255,.02);
+  backdrop-filter:blur(10px);
+}
+.stat-item{
+  padding:1.5rem 1rem;text-align:center;
+  border-right:1px solid rgba(255,255,255,.07);
+}
+.stat-item:last-child{border-right:none}
+.stat-n{
+  font-family:var(--display);font-size:2.8rem;color:var(--warm);
+  line-height:1;margin-bottom:.2rem;
+  letter-spacing:.04em;
+}
+.stat-l{
+  font-family:var(--mono);font-size:.58rem;color:rgba(255,255,255,.3);
+  text-transform:uppercase;letter-spacing:.1em;
+}
+
+/* SECTION GENERIC */
+.s{position:relative;z-index:10;padding:5rem 1.5rem}
+.s-label{
+  font-family:var(--mono);font-size:.6rem;color:var(--warm2);
+  letter-spacing:.14em;text-transform:uppercase;
+  display:flex;align-items:center;gap:.6rem;margin-bottom:1.25rem;
+}
+.s-label::before{content:'';width:18px;height:1px;background:var(--warm2)}
+.s-h2{
+  font-family:var(--display);
+  font-size:clamp(2.4rem,8vw,4.5rem);
+  line-height:.9;letter-spacing:.03em;color:var(--white);
+  margin-bottom:1.5rem;
+}
+.s-h2 em{font-style:normal;color:var(--warm)}
+.s-body{font-size:.9rem;color:rgba(255,255,255,.45);line-height:1.8;margin-bottom:1rem;font-weight:300}
+
+/* PITCH CARD */
+.pitch-card{
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:16px;padding:2rem;
+  backdrop-filter:blur(8px);
+}
+
+/* JOURNEY */
+.journey{margin-top:2.5rem;position:relative}
+.journey::before{content:'';position:absolute;left:22px;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,var(--warm),rgba(200,114,42,.05))}
+.j-step{display:flex;gap:1.5rem;padding-bottom:2.2rem}
+.j-step:last-child{padding-bottom:0}
+.j-dot{
+  flex-shrink:0;width:44px;height:44px;border-radius:50%;
+  border:1px solid;background:var(--bg2);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-weight:400;font-size:.7rem;
+  position:relative;z-index:1;
+}
+.j-dot.sofi{border-color:var(--sofi);color:var(--sofi)}
+.j-dot.op{border-color:var(--op);color:var(--op)}
+.j-dot.retys{border-color:var(--retys2);color:var(--retys2)}
+.j-body h4{font-family:var(--sans);font-weight:600;font-size:.9rem;color:var(--white);margin-bottom:.3rem}
+.j-body p{font-size:.8rem;color:rgba(255,255,255,.4);line-height:1.65}
+
+/* ════ VERTICAL SYSTEM ════ */
+#verticales{position:relative;z-index:10;padding:0}
+.v-head{padding:5rem 1.5rem 2rem}
+
+/* Pill selector */
+.v-pills{
+  display:flex;gap:.5rem;overflow-x:auto;
+  padding:.5rem 1.5rem;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+.v-pills::-webkit-scrollbar{display:none}
+.v-pill{
+  flex-shrink:0;padding:.6rem 1.4rem;
+  border-radius:100px;
+  font-family:var(--sans);font-weight:600;font-size:.78rem;letter-spacing:.03em;
+  border:1px solid rgba(255,255,255,.1);
+  background:transparent;color:rgba(255,255,255,.4);
+  cursor:pointer;transition:all .3s ease;white-space:nowrap;
+}
+.v-pill.active-sofi{background:rgba(212,98,42,.15);border-color:var(--sofi);color:var(--sofi2)}
+.v-pill.active-op{background:rgba(184,146,74,.15);border-color:var(--op);color:var(--op2)}
+.v-pill.active-retys{background:rgba(42,107,74,.15);border-color:var(--retys);color:var(--retys2)}
+
+/* Vertical panels */
+.v-panel{display:none;position:relative;z-index:10}
+.v-panel.visible{display:block;animation:panelFade .5s ease both}
+@keyframes panelFade{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* Panel hero — big bold layout */
+.panel-stage{
+  min-height:70svh;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:2rem 1.5rem 2.5rem;
+  position:relative;overflow:hidden;
+}
+.panel-number{
+  position:absolute;top:2rem;right:1.5rem;
+  font-family:var(--display);font-size:clamp(6rem,22vw,14rem);
+  line-height:1;opacity:.05;color:var(--white);pointer-events:none;
+}
+.panel-eyebrow{
+  font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;
+  text-transform:uppercase;margin-bottom:.75rem;
+  display:flex;align-items:center;gap:.6rem;
+}
+.sofi-col{color:var(--sofi2)}
+.op-col{color:var(--op2)}
+.retys-col{color:var(--retys2)}
+.panel-eyebrow::before{content:'';width:16px;height:1px}
+#sofi-panel .panel-eyebrow::before{background:var(--sofi2)}
+#op-panel .panel-eyebrow::before{background:var(--op2)}
+#retys-panel .panel-eyebrow::before{background:var(--retys2)}
+
+.panel-title{
+  font-family:var(--display);
+  font-size:clamp(3rem,12vw,7rem);
+  line-height:.88;letter-spacing:.03em;
+  color:var(--white);margin-bottom:1rem;
+}
+.panel-tagline{
+  font-size:.9rem;color:rgba(255,255,255,.45);
+  line-height:1.7;max-width:28rem;font-weight:300;
+  margin-bottom:1.5rem;
+}
+/* Responsable pill */
+.resp-pill{
+  display:inline-flex;align-items:center;gap:.75rem;
+  padding:.75rem 1.1rem;
+  border-radius:10px;border:1px solid;
+  background:rgba(255,255,255,.03);
+  backdrop-filter:blur(8px);
+  margin-bottom:1.5rem;
+}
+#sofi-panel .resp-pill{border-color:rgba(212,98,42,.25)}
+#op-panel .resp-pill{border-color:rgba(184,146,74,.25)}
+#retys-panel .resp-pill{border-color:rgba(42,107,74,.25)}
+.resp-avatar{
+  width:40px;height:40px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+  flex-shrink:0;
+}
+#sofi-panel .resp-avatar{background:rgba(212,98,42,.12)}
+#op-panel .resp-avatar{background:rgba(184,146,74,.12)}
+#retys-panel .resp-avatar{background:rgba(42,107,74,.12)}
+.resp-text h4{font-weight:600;font-size:.85rem;color:var(--white);margin-bottom:.1rem}
+.resp-text p{font-size:.7rem;color:rgba(255,255,255,.35);font-family:var(--mono)}
+.resp-badge{
+  margin-left:auto;padding:.2rem .55rem;border-radius:4px;
+  font-family:var(--mono);font-size:.55rem;font-weight:400;letter-spacing:.08em;text-transform:uppercase;
+  flex-shrink:0;
+}
+#sofi-panel .resp-badge{background:rgba(212,98,42,.15);color:var(--sofi2)}
+#op-panel .resp-badge{background:rgba(184,146,74,.15);color:var(--op2)}
+#retys-panel .resp-badge{background:rgba(42,107,74,.15);color:var(--retys2)}
+
+/* Keywords */
+.kws{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 1.5rem;margin-bottom:2rem}
+.kw{
+  padding:.28rem .7rem;border-radius:4px;
+  font-family:var(--mono);font-size:.62rem;font-weight:400;
+  border:1px solid;
+}
+#sofi-panel .kw{border-color:rgba(212,98,42,.2);color:rgba(255,138,76,.7);background:rgba(212,98,42,.06)}
+#op-panel .kw{border-color:rgba(184,146,74,.2);color:rgba(232,200,122,.7);background:rgba(184,146,74,.06)}
+#retys-panel .kw{border-color:rgba(42,107,74,.2);color:rgba(74,202,138,.7);background:rgba(42,107,74,.06)}
+
+/* SERVICES — bento grid style */
+.services-section{padding:0 1.5rem 2rem}
+.services-label{
+  font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;
+  color:rgba(255,255,255,.25);margin-bottom:1rem;
+}
+.bento{display:grid;grid-template-columns:1fr;gap:.6rem}
+.bento-card{
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:10px;padding:1.1rem 1.2rem;
+  display:flex;gap:.85rem;align-items:flex-start;
+  transition:all .25s ease;position:relative;overflow:hidden;
+}
+.bento-card::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:2.5px;
+  border-radius:2px 0 0 2px;opacity:0;transition:opacity .3s;
+}
+.bento-card:hover{background:rgba(255,255,255,.05);transform:translateX(3px)}
+.bento-card:hover::before{opacity:1}
+#sofi-panel .bento-card::before{background:var(--sofi)}
+#op-panel .bento-card::before{background:var(--op)}
+#retys-panel .bento-card::before{background:var(--retys2)}
+.bento-icon{
+  width:36px;height:36px;border-radius:8px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:.95rem;
+}
+#sofi-panel .bento-icon{background:rgba(212,98,42,.12)}
+#op-panel .bento-icon{background:rgba(184,146,74,.12)}
+#retys-panel .bento-icon{background:rgba(42,107,74,.12)}
+.bento-text h3{font-weight:600;font-size:.88rem;color:var(--white);margin-bottom:.3rem}
+.bento-text p{font-size:.78rem;color:rgba(255,255,255,.38);line-height:1.65}
+
+/* FAQ */
+.faq-section{padding:0 1.5rem 2rem}
+.faq-item{
+  border-top:1px solid rgba(255,255,255,.06);
+  padding:.9rem 0;
+}
+.faq-q{
+  font-weight:600;font-size:.85rem;color:rgba(255,255,255,.7);
+  cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem;
+  transition:color .2s;
+}
+.faq-q:hover{color:var(--white)}
+.faq-plus{
+  font-size:1.1rem;color:rgba(255,255,255,.25);
+  transition:transform .3s,color .3s;flex-shrink:0;
+  font-family:var(--mono);
+}
+.faq-item.open .faq-plus{transform:rotate(45deg)}
+#sofi-panel .faq-item.open .faq-plus{color:var(--sofi2)}
+#op-panel .faq-item.open .faq-plus{color:var(--op2)}
+#retys-panel .faq-item.open .faq-plus{color:var(--retys2)}
+.faq-a{
+  max-height:0;overflow:hidden;
+  transition:max-height .35s ease,padding .3s ease;
+  font-size:.8rem;color:rgba(255,255,255,.38);line-height:1.75;
+  font-weight:300;
+}
+.faq-item.open .faq-a{max-height:180px;padding-top:.65rem}
+
+/* CTA block */
+.panel-cta{
+  margin:0 1.5rem 3rem;
+  border-radius:12px;padding:2rem;
+  display:flex;flex-direction:column;gap:1rem;
+  position:relative;overflow:hidden;
+}
+#sofi-panel .panel-cta{background:linear-gradient(135deg,rgba(212,98,42,.15),rgba(212,98,42,.05));border:1px solid rgba(212,98,42,.2)}
+#op-panel .panel-cta{background:linear-gradient(135deg,rgba(184,146,74,.15),rgba(184,146,74,.05));border:1px solid rgba(184,146,74,.2)}
+#retys-panel .panel-cta{background:linear-gradient(135deg,rgba(42,107,74,.15),rgba(42,107,74,.05));border:1px solid rgba(42,107,74,.2)}
+.cta-h{font-family:var(--display);font-size:1.8rem;letter-spacing:.04em;color:var(--white);line-height:1}
+.cta-p{font-size:.82rem;color:rgba(255,255,255,.4);line-height:1.65;font-weight:300}
+.btn-wa{
+  display:inline-flex;align-items:center;gap:.6rem;
+  padding:.9rem 1.6rem;border-radius:8px;
+  font-family:var(--sans);font-weight:700;font-size:.84rem;
+  text-decoration:none;color:var(--bg);
+  align-self:flex-start;
+  transition:all .3s cubic-bezier(.34,1.56,.64,1);
+}
+.btn-wa:hover{transform:translateY(-2px) scale(1.03)}
+.sofi-bg{background:var(--sofi)}.sofi-bg:hover{box-shadow:0 8px 30px rgba(212,98,42,.4)}
+.op-bg{background:var(--op)}.op-bg:hover{box-shadow:0 8px 30px rgba(184,146,74,.4)}
+.retys-bg{background:var(--retys)}.retys-bg:hover{box-shadow:0 8px 30px rgba(42,107,74,.4)}
+
+/* ECOSYSTEM */
+#ecosystem{position:relative;z-index:10;padding:5rem 1.5rem}
+.eco-cards{display:grid;grid-template-columns:1fr;gap:.65rem;margin-top:2rem}
+.eco-card{
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);
+  border-radius:10px;padding:1.4rem;
+  display:flex;gap:1rem;align-items:flex-start;
+  transition:border-color .25s;
+}
+.eco-card:hover{border-color:rgba(255,255,255,.14)}
+.eco-n{
+  font-family:var(--display);font-size:2.5rem;line-height:1;
+  color:rgba(255,255,255,.05);flex-shrink:0;
+}
+.eco-t h3{font-weight:600;font-size:.9rem;color:rgba(255,255,255,.7);margin-bottom:.3rem}
+.eco-t p{font-size:.78rem;color:rgba(255,255,255,.32);line-height:1.65;font-weight:300}
+
+/* DIVIDERS */
+.rule{height:1px;background:rgba(255,255,255,.06);margin:0 1.5rem}
+.rule-warm{height:1px;background:linear-gradient(to right,transparent,rgba(200,114,42,.3),transparent)}
+
+/* WA FLOAT */
+.wa-float{
+  position:fixed;bottom:1.5rem;right:1.5rem;z-index:300;
+  width:52px;height:52px;background:#25D366;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 24px rgba(37,211,102,.4);text-decoration:none;
+  transition:all .3s cubic-bezier(.34,1.56,.64,1);
+  animation:floatIn 1s 2s both;
+}
+.wa-float:hover{transform:scale(1.12)}
+.wa-float svg{width:24px;height:24px;fill:white}
+.wa-ring{position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(37,211,102,.4);animation:waPulse 2.5s infinite}
+@keyframes waPulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.6);opacity:0}}
+@keyframes floatIn{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+
+/* FOOTER */
+footer{
+  position:relative;z-index:10;
+  padding:3rem 1.5rem 2.5rem;
+  border-top:1px solid rgba(255,255,255,.06);
+}
+.footer-logo-big{
+  font-family:var(--display);
+  font-size:clamp(2.5rem,8vw,5rem);
+  letter-spacing:.04em;color:rgba(255,255,255,.07);
+  line-height:1;margin-bottom:1.5rem;
+}
+.footer-logo-big span{color:rgba(200,114,42,.15)}
+.footer-grid{
+  display:grid;grid-template-columns:1fr;gap:1rem;margin-bottom:2rem;
+}
+.footer-brand{
+  padding:.75rem 1rem;border-radius:8px;
+  border:1px solid rgba(255,255,255,.07);
+  background:rgba(255,255,255,.02);
+}
+.footer-brand-name{font-family:var(--display);font-size:1rem;letter-spacing:.06em;margin-bottom:.2rem}
+.footer-brand.sofi .footer-brand-name{color:var(--sofi2)}
+.footer-brand.op .footer-brand-name{color:var(--op2)}
+.footer-brand.retys .footer-brand-name{color:var(--retys2)}
+.footer-brand-desc{font-size:.72rem;color:rgba(255,255,255,.25);font-family:var(--mono)}
+.footer-bottom{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;
+  padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.05);
+}
+.footer-legal{font-family:var(--mono);font-size:.62rem;color:rgba(255,255,255,.2);letter-spacing:.06em}
+.footer-tag{font-family:var(--mono);font-size:.62rem;color:rgba(200,114,42,.4);letter-spacing:.06em}
+
+/* ANIM */
+@keyframes slideUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:none}
+.reveal-delay-1{transition-delay:.1s}
+.reveal-delay-2{transition-delay:.2s}
+.reveal-delay-3{transition-delay:.3s}
+
+@media(min-width:640px){
+  .hero-actions{flex-direction:row}
+  .bento{grid-template-columns:1fr 1fr}
+  .eco-cards{grid-template-columns:1fr 1fr}
+  .footer-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(min-width:768px){
+  .eco-cards{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor">
+  <div class="cursor-ring" id="cursor-ring" style="position:fixed;pointer-events:none"></div>
+  <div class="cursor-dot" id="cursor-dot" style="position:fixed;pointer-events:none"></div>
+</div>
+
+<!-- STAGE -->
+<div id="stage"><canvas id="bg-canvas"></canvas><div id="vignette"></div></div>
+
+<!-- WA FLOAT -->
+<a href="https://wa.me/5493541000000?text=Hola%20ARQ-TECH" class="wa-float" target="_blank" aria-label="WhatsApp">
+  <div class="wa-ring"></div>
+  <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">ARQ<span class="nav-logo-accent">-</span>TECH<span class="nav-tag">Argentina / 360&deg;</span></div>
+  <a href="https://wa.me/5493541000000" class="nav-cta" target="_blank">Consultar &rarr;</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-top-tag">Cordoba, Argentina &mdash; Est. 2024</div>
+  <div class="hero-index">360</div>
+  <div class="hero-kicker">Firma integral en construccion</div>
+  <h1 class="hero-h1">
+    TU<br/>
+    <span class="stroke">OBRA</span><br/>
+    TOTAL.
+  </h1>
+  <div class="hero-sub-row">
+    <p class="hero-sub">Estructura, diseno e inteligencia bajo un mismo ecosistema. Desde los cimientos hasta domotica avanzada.</p>
+    <div class="hero-scroll-indicator">
+      <div class="scroll-track"><div class="scroll-thumb"></div></div>
+      <span>scroll</span>
+    </div>
+  </div>
+  <div class="hero-actions">
+    <a href="#verticales" class="btn-main">Explorar verticales <span class="btn-arrow">&darr;</span></a>
+    <a href="#pitch" class="btn-ghost">Como funciona <span class="btn-arrow">&rarr;</span></a>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="stats-strip reveal">
+    <div class="stat-item"><div class="stat-n">3</div><div class="stat-l">Verticales</div></div>
+    <div class="stat-item"><div class="stat-n">360&deg;</div><div class="stat-l">Cobertura</div></div>
+    <div class="stat-item"><div class="stat-n">1</div><div class="stat-l">Contacto</div></div>
+  </div>
+</section>
+
+<div class="rule-warm" style="margin:3rem 0"></div>
+
+<!-- PITCH -->
+<section id="pitch" class="s">
+  <div class="s-label">El ecosistema ARQ-TECH</div>
+  <h2 class="s-h2 reveal">UN SOLO<br/>PUNTO DE<br/><em>CONTACTO.</em></h2>
+  <div class="pitch-card reveal reveal-delay-1">
+    <p class="s-body">Somos la unica firma en Cordoba que integra construccion avanzada en Steel Framing, interiorismo de autor con muebles a medida, e ingenieria domotica inteligente.</p>
+    <p class="s-body">Podes contratarnos por etapas o como solucion llave en mano. En ambos casos, un equipo experto que conoce tu proyecto de punta a punta.</p>
+    <div class="journey reveal reveal-delay-2">
+      <div class="j-step"><div class="j-dot sofi">01</div><div class="j-body"><h4>Estructura &middot; Steel Framing</h4><p>Sofia Bringas disena y construye la estructura con tecnologia de obra en seco. Velocidad, precision y eficiencia desde el primer dia.</p></div></div>
+      <div class="j-step"><div class="j-dot op">02</div><div class="j-body"><h4>Identidad &middot; Interiorismo</h4><p>OP Studio transforma el espacio con diseno de autor y muebles a medida directo de fabrica.</p></div></div>
+      <div class="j-step"><div class="j-dot retys">03</div><div class="j-body"><h4>Inteligencia &middot; Domotica</h4><p>RETYS convierte la obra en una experiencia habitable inteligente. Control total desde tu celular.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="rule-warm" style="margin:0"></div>
+
+<!-- VERTICALES -->
+<section id="verticales">
+  <div class="v-head">
+    <div class="s-label">Nuestras verticales</div>
+    <h2 class="s-h2 reveal" style="font-size:clamp(2rem,7vw,3.5rem)">ELEGI<br/>TU MUNDO</h2>
+  </div>
+
+  <!-- Pills -->
+  <div class="v-pills">
+    <button class="v-pill active-sofi" onclick="switchV('sofi',this)">01 &mdash; Construccion</button>
+    <button class="v-pill" onclick="switchV('op',this)">02 &mdash; Interiorismo</button>
+    <button class="v-pill" onclick="switchV('retys',this)">03 &mdash; Domotica</button>
+  </div>
+
+  <!-- SOFI -->
+  <div id="sofi-panel" class="v-panel visible">
+    <div class="panel-stage">
+      <div class="panel-number">01</div>
+      <div class="panel-eyebrow sofi-col">ARQ-TECH Construccion</div>
+      <h2 class="panel-title">SOFIA<br/>BRINGAS<br/><span style="color:var(--sofi2)">ARQ.</span></h2>
+      <p class="panel-tagline">Cimientos y construccion avanzada en Steel Framing. Eficiencia y rapidez como base del proyecto &mdash; 60% menos tiempo que el ladrillo tradicional.</p>
+      <div class="resp-pill">
+        <div class="resp-avatar">&#128119;&#8205;&#9877;&#65039;</div>
+        <div class="resp-text"><h4>Sofia Bringas</h4><p>Arq. / Steel Framing &amp; Obra en Seco</p></div>
+        <span class="resp-badge">Responsable</span>
+      </div>
+    </div>
+    <div class="kws">
+      <span class="kw">#SteelFraming</span><span class="kw">#ObraEnSeco</span>
+      <span class="kw">#VillaCarlosPaz</span><span class="kw">#Sustentable</span>
+      <span class="kw">#ConstruccionRapida</span><span class="kw">#ArquitecturaModerna</span>
+    </div>
+    <div class="services-section">
+      <div class="services-label">Servicios</div>
+      <div class="bento">
+        <div class="bento-card"><div class="bento-icon">&#128208;</div><div class="bento-text"><h3>Proyectos Steel Framing</h3><p>Viviendas, ampliaciones y locales con estructura de acero en frio. Rapidez y menor costo por m2.</p></div></div>
+        <div class="bento-card"><div class="bento-icon">&#128203;</div><div class="bento-text"><h3>Planos y Gestion Municipal</h3><p>Tramitacion de permisos, planos ejecutivos y memoria descriptiva completa.</p></div></div>
+        <div class="bento-card"><div class="bento-icon">&#127968;</div><div class="bento-text"><h3>Ampliaciones</h3><p>Suma metros cuadrados a tu casa existente. Soluciones industrializadas que minimizan el tiempo de obra.</p></div></div>
+        <div class="bento-card"><div class="bento-icon">&#128187;</div><div class="bento-text"><h3>Cotizador Online + Render 3D</h3><p>Visualiza tu proyecto antes de construir con renders fotorrealistas.</p></div></div>
+        <div class="bento-card"><div class="bento-icon">&#129309;</div><div class="bento-text"><h3>Obra Llave en Mano</h3><p>Diseno, materiales, ejecucion y coordinacion con OP Studio y RETYS incluidos.</p></div></div>
+      </div>
+    </div>
+    <div class="faq-section">
+      <div class="services-label">Preguntas frecuentes</div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Es mas barato que el ladrillo? <span class="faq-plus">+</span></div><div class="faq-a">Si. El Steel Framing tiene un costo/beneficio superior al ladrillo. El tiempo de obra es 60% menor y los desperdicios de material son minimos.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Cuanto tarda una obra? <span class="faq-plus">+</span></div><div class="faq-a">Una vivienda de 80-100 m2 en Steel Framing se levanta estructuralmente en 4 a 6 semanas, frente a los 3-4 meses de la mamposteria.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Trabajan en toda Cordoba? <span class="faq-plus">+</span></div><div class="faq-a">Si. Basados en Villa Carlos Paz y operamos en todo el Valle de Punilla, Cordoba Capital y zonas aledanas.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Puedo sumar interiorismo y domotica? <span class="faq-plus">+</span></div><div class="faq-a">Absolutamente. Los clientes que construyen con Sofia obtienen un 10% de descuento en domotica RETYS.</div></div>
+    </div>
+    <div class="panel-cta">
+      <div class="cta-h">LISTO PARA<br/>CONSTRUIR?</div>
+      <p class="cta-p">Consultanos sin compromiso. Te respondemos en menos de 2 horas habiles.</p>
+      <a href="https://wa.me/5493541000000?text=Hola%20Sofia" class="btn-wa sofi-bg" target="_blank">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Hablar con Sofia
+      </a>
+    </div>
+  </div>
+
+  <!-- OP -->
+  <div id="op-panel" class="v-panel">
+    <div class="panel-stage">
+      <div class="panel-number">02</div>
+      <div class="panel-eyebrow op-col">ARQ-TECH Interiorismo</div>
+      <h2 class="panel-title">OP<br/>STUDIO<br/><span style="color:var(--op2)">DESIGN.</span></h2>
+      <p class="panel-tagline">Interiorismo emocional y mobiliario a medida. El valor del diseno personalizado con costo optimizado &mdash; directo de fabrica, sin intermediarios.</p>
+      <div class="resp-pill">
+        <div class="resp-avatar">&#128105;&#8205;&#127912;</div>
+        <div class="resp-text"><h4>Pau Ocana</h4><p>Arq. de Interiores / Muebles a Medida</p></div>
+        <span class="resp-badge">Responsable</span>
+      </div>
+    </div>
+    <div class="kws">
+      <span class="kw">#InteriorismoCordoba</span><span class="kw">#MueblesAMedida</span>
+      <span class="kw">#Render3D</span><span class="kw">#DisenodeAutor</span>
+      <span class="kw">#Online</span><span class="kw">#HomeStaging</span>
+    </div>
+    <div class="services-section">
+      <div class="services-label">Servicios</div>
+      <div class="bento">
+        <div class="bento-card"><div class="bento-icon">&#9999;&#65039;</div><div class="bento-text"><h3>Asesoria Integral</h3><p>Plano de distribucion, materiales, paleta de colores y asesoramiento completo profesional.</p></div></div>
+        <div class="bento-card"><div class="bento-icon">&#128763;</div><div class="bento-text"><h3>Muebles a Medida</h3><p>Fabrica propia. Hasta 35% de ahorro frente a precios de local. Calidad premium.</p></div></div>
+        <div class="bento-card"><div class="bento-icon">&#128421;&#65039;</div><div class="bento-text"><h3>Render 3D + Cotizador</h3><p>Visualiza tu espacio antes de gastar un peso con renders fotorrealistas interactivos.</p></div></div>
+        <div class="bento-card"><div class="bento-icon">&#128256;</div><div class="bento-text"><h3>Remodelacion</h3><p>Transformamos departamentos estandar en espacios unicos. Coordinacion total incluida.</p></div></div>
+        <div class="bento-card"><div class="bento-icon">&#127760;</div><div class="bento-text"><h3>Servicio Online</h3><p>Asesoramos de forma 100% digital. Sin limites geograficos, para todo el pais.</p></div></div>
+      </div>
+    </div>
+    <div class="faq-section">
+      <div class="services-label">Preguntas frecuentes</div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Tienen mejores precios que mueblerias? <span class="faq-plus">+</span></div><div class="faq-a">Si. Al tener fabrica propia, eliminamos el margen de la muebleria. Calidad superior hasta un 35% mas barato que locales comerciales.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Que incluye la asesoria? <span class="faq-plus">+</span></div><div class="faq-a">Plano de distribucion, render 3D, seleccion de telas, materiales y acabados, propuesta de iluminacion y acompanamiento hasta la entrega.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Disenan para todo el pais? <span class="faq-plus">+</span></div><div class="faq-a">Si. La asesoria es 100% online. Los muebles se fabrican en Cordoba y coordinamos la logistica de entrega.</div></div>
+    </div>
+    <div class="panel-cta">
+      <div class="cta-h">RENDER 3D<br/>GRATIS?</div>
+      <p class="cta-p">Pedi tu render 3D gratis para el primer ambiente. Sin compromiso.</p>
+      <a href="https://wa.me/5493541000000?text=Hola%20OP%20Studio" class="btn-wa op-bg" target="_blank">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Hablar con OP Studio
+      </a>
+    </div>
+  </div>
+
+  <!-- RETYS -->
+  <div id="retys-panel" class="v-panel">
+    <div class="panel-stage">
+      <div class="panel-number">03</div>
+      <div class="panel-eyebrow retys-col">ARQ-TECH Domotica</div>
+      <h2 class="panel-title">RETYS<br/><span style="color:var(--retys2)">SMART.</span></h2>
+      <p class="panel-tagline">La tecnologia que convierte una obra en una experiencia habitable inteligente. Domotica de vanguardia, control total desde tu celular.</p>
+      <div class="resp-pill">
+        <div class="resp-avatar">&#128104;&#8205;&#128187;</div>
+        <div class="resp-text"><h4>Equipo RETYS</h4><p>Ingenieria / Domotica / Integracion</p></div>
+        <span class="resp-badge">Responsable</span>
+      </div>
+    </div>
+    <div class="kws">
+      <span class="kw">#Domotica</span><span class="kw">#CasaInteligente</span>
+      <span class="kw">#SmartHome</span><span class="kw">#Seguridad</span>
+      <span class="kw">#EficienciaEnergetica</span><span class="kw">#ConfortDigital</span>
+    </div>
+    <div class="services-section">
+      <div class="services-label">Servicios</div>
+      <div class="bento">
+        <div class="bento-card"><div class="bento-icon">&#128161;</div><div class="bento-text"><h3>Iluminacion Inteligente</h3><p>Control por zonas, escenas y horarios. Compatible con Apple Home, Google y Alexa.</p></div></div>
+        <div class="bento-card"><div class="bento-icon">&#128274;</div><div class="bento-text"><h3>Seguridad Residencial</h3><p>Camaras IP, sensores, cerradura digital. Monitoreo 24/7 desde tu smartphone.</p></div></div>
+        <div class="bento-card"><div class="bento-icon">&#127777;&#65039;</div><div class="bento-text"><h3>Climatizacion Smart</h3><p>Termostatos inteligentes y control centralizado de splits. Confort automatizado.</p></div></div>
+        <div class="bento-card"><div class="bento-icon">&#9889;</div><div class="bento-text"><h3>Proyectos Electricos</h3><p>Ingenieria electrica completa. Pre-instalacion durante la obra de Steel Framing.</p></div></div>
+        <div class="bento-card"><div class="bento-icon">&#127925;</div><div class="bento-text"><h3>Audio &amp; Entretenimiento</h3><p>Musica multiroom, home cinema y sonido ambiente sincronizados con la iluminacion.</p></div></div>
+      </div>
+    </div>
+    <div class="faq-section">
+      <div class="services-label">Preguntas frecuentes</div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Se puede instalar en casa ya construida? <span class="faq-plus">+</span></div><div class="faq-a">Si. Usamos soluciones inalambricas que no requieren romper paredes en viviendas existentes.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Que plataformas son compatibles? <span class="faq-plus">+</span></div><div class="faq-a">Apple HomeKit, Google Home y Amazon Alexa. Todo controlable desde una sola app en tu smartphone.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Hay descuento si construyo con Sofia? <span class="faq-plus">+</span></div><div class="faq-a">Si. Los clientes que construyen con Sofia Bringas obtienen un 10% de descuento en domotica RETYS.</div></div>
+    </div>
+    <div class="panel-cta">
+      <div class="cta-h">TU CASA<br/>YA ES SMART?</div>
+      <p class="cta-p">Consulta sin cargo. Evaluamos tu espacio y te proponemos la solucion ideal.</p>
+      <a href="https://wa.me/5493541000000?text=Hola%20RETYS" class="btn-wa retys-bg" target="_blank">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Hablar con RETYS
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="rule-warm"></div>
+
+<!-- ECOSYSTEM -->
+<section id="ecosystem" class="s">
+  <div class="s-label">Sinergia 360</div>
+  <h2 class="s-h2 reveal" style="font-size:clamp(2rem,7vw,3.5rem)">MAS AHORRO<br/>COMBINADO.</h2>
+  <p class="s-body reveal reveal-delay-1">El ecosistema ARQ-TECH esta disenado para que cada vertical potencie a las demas.</p>
+  <div class="eco-cards reveal reveal-delay-2">
+    <div class="eco-card"><div class="eco-n">01</div><div class="eco-t"><h3>Construccion + Domotica = 10% OFF</h3><p>Si construis con Sofia Bringas, obtenes un 10% de descuento en la instalacion de domotica RETYS y coordinacion electrica desde el inicio.</p></div></div>
+    <div class="eco-card"><div class="eco-n">02</div><div class="eco-t"><h3>Interiorismo + Domotica = Espacios Vivos</h3><p>OP Studio integra escenas de iluminacion inteligente de RETYS. Tu living no solo se ve hermoso, responde a vos.</p></div></div>
+    <div class="eco-card"><div class="eco-n">03</div><div class="eco-t"><h3>Llave en Mano Total</h3><p>Construis, decoras y automatizas con un unico equipo coordinado. Un proyecto, un interlocutor, cero fricciones.</p></div></div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo-big">ARQ<span>-TECH</span></div>
+  <div class="footer-grid">
+    <div class="footer-brand sofi">
+      <div class="footer-brand-name">CONSTRUCCION</div>
+      <div class="footer-brand-desc">Sofia Bringas &mdash; Steel Framing &amp; Obra en Seco</div>
+    </div>
+    <div class="footer-brand op">
+      <div class="footer-brand-name">INTERIORISMO</div>
+      <div class="footer-brand-desc">OP Studio &mdash; Diseno &amp; Muebles a Medida</div>
+    </div>
+    <div class="footer-brand retys">
+      <div class="footer-brand-name">DOMOTICA</div>
+      <div class="footer-brand-desc">RETYS &mdash; Ingenieria &amp; Casas Inteligentes</div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-legal">&copy; 2025 ARQ-TECH Argentina &mdash; Cordoba</span>
+    <span class="footer-tag">La evolucion de la vivienda</span>
+  </div>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════
+//  CURSOR
+// ═══════════════════════════════════════════
+(function(){
+  const dot=document.getElementById('cursor-dot');
+  const ring=document.getElementById('cursor-ring');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px'});
+  function animRing(){rx+=(mx-rx)*.14;ry+=(my-ry)*.14;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing)}
+  animRing();
+})();
+
+// ═══════════════════════════════════════════
+//  IMMERSIVE CANVAS — 3 WORLDS
+// ═══════════════════════════════════════════
+const canvas=document.getElementById('bg-canvas');
+const ctx=canvas.getContext('2d');
+let W,H,t=0;
+let world='sofi';
+let targetA={sofi:1,op:0,retys:0};
+let currA={sofi:0,op:0,retys:0};
+currA.sofi=0; // will lerp in
+
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+window.addEventListener('resize',()=>{resize();buildSofi();buildOp();buildRetys()});
+
+// ─── UTILITIES ───
+function lerp(a,b,s){return a+(b-a)*s}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+
+// ─────────────────────────────────────────
+//  WORLD 1: SOFIA — Exploded Building
+//  Isometric building that deconstructs into
+//  layers: foundation → steel frame → walls → roof
+// ─────────────────────────────────────────
+let sofi={layers:[],particles:[]};
+
+function buildSofi(){
+  sofi.layers=[
+    {id:'ground',  label:'Cimientos',   color:'rgba(176,90,26,',   depth:0,  ready:0, target:0},
+    {id:'frame',   label:'Steel Frame', color:'rgba(220,130,60,',  depth:1,  ready:0, target:0},
+    {id:'walls',   label:'Cerramientos',color:'rgba(200,170,120,', depth:2,  ready:0, target:0},
+    {id:'roof',    label:'Cubierta',    color:'rgba(160,100,50,',  depth:3,  ready:0, target:0},
+    {id:'interior',label:'Terminaciones',color:'rgba(240,200,150,',depth:4, ready:0, target:0},
+  ];
+  sofi.phase=0;
+  sofi.explode=0; // 0=assembled, 1=exploded
+  sofi.particles=[];
+}
+
+function drawSofi(a){
+  if(a<0.01)return;
+  ctx.save();ctx.globalAlpha=a;
+
+  const cx=W*.5, cy=H*.52;
+  const scale=Math.min(W,H)*0.0028;
+
+  sofi.phase+=0.006;
+
+  // Auto-cycle explode/assemble
+  const cycle=(sofi.phase%(Math.PI*6));
+  const explodeFrac=cycle<Math.PI*3
+    ? clamp((cycle-Math.PI*.5)/(Math.PI*1.5),0,1)
+    : clamp(1-(cycle-Math.PI*3)/(Math.PI*1.5),0,1);
+
+  // Iso transform helpers
+  function iso(gx,gy,gz){
+    return{
+      x:cx+(gx-gy)*scale*18,
+      y:cy+(gx+gy)*scale*10-gz*scale*16
+    };
+  }
+
+  // ── Draw each layer ──
+  const LAYERS=[
+    // [gx1,gy1,gx2,gy2,gz_bottom,gz_top, thick, col, wireCol]
+    // Ground slab
+    {pts:[[0,0],[8,0],[8,6],[0,6]],zB:0,zT:.5,col:'rgba(176,90,26,',wc:'rgba(220,140,60,'},
+    // Steel columns (vertical elements)
+    {pts:null,isColumns:true,zB:.5,zT:7,col:'rgba(210,120,50,',wc:'rgba(255,160,80,'},
+    // Floor 1 walls
+    {pts:[[.3,.3],[7.7,.3],[7.7,5.7],[.3,5.7]],zB:.5,zT:3.5,col:'rgba(190,150,100,',wc:'rgba(220,180,130,',hollow:true},
+    // Floor 2 walls
+    {pts:[[.3,.3],[7.7,.3],[7.7,5.7],[.3,5.7]],zB:3.5,zT:6.5,col:'rgba(180,140,90,',wc:'rgba(210,170,120,',hollow:true},
+    // Roof
+    {pts:[[-.5,-.5],[8.5,-.5],[8.5,6.5],[-.5,6.5]],zB:6.5,zT:7,col:'rgba(160,100,50,',wc:'rgba(200,130,70,'},
+  ];
+
+  LAYERS.forEach((layer,i)=>{
+    const layerPhase=(sofi.phase-i*.6);
+    const shimmer=.03*Math.sin(layerPhase*2.1);
+    // Explode offset — each layer floats up by a different amount
+    const floatZ=explodeFrac*i*4.5;
+    const floatY=explodeFrac*i*(-20);
+
+    ctx.save();
+    ctx.translate(0,floatY);
+
+    if(layer.isColumns){
+      // Draw 4 steel columns at corners
+      const cols=[[.8,.8],[7.2,.8],[7.2,5.2],[.8,5.2]];
+      cols.forEach(([gx,gy])=>{
+        const bot=iso(gx,gy,layer.zB+floatZ);
+        const top=iso(gx,gy,layer.zT+floatZ);
+        // column body
+        ctx.strokeStyle=layer.wc+'0.7)';ctx.lineWidth=Math.max(1.5,scale*1.5);
+        ctx.beginPath();ctx.moveTo(bot.x,bot.y);ctx.lineTo(top.x,top.y);ctx.stroke();
+        // node at top
+        ctx.fillStyle=layer.wc+'0.9)';
+        ctx.beginPath();ctx.arc(top.x,top.y,scale*3,0,Math.PI*2);ctx.fill();
+        // pulse glow on explode
+        if(explodeFrac>0.1){
+          ctx.fillStyle=layer.wc+(0.1*explodeFrac)+')';
+          ctx.beginPath();ctx.arc(top.x,top.y,scale*3+8*explodeFrac,0,Math.PI*2);ctx.fill();
+        }
+      });
+      // Cross bracing
+      ctx.strokeStyle=layer.wc+'0.15)';ctx.lineWidth=.7;
+      [[.8,.8,7.2,5.2],[7.2,.8,.8,5.2]].forEach(([x1,y1,x2,y2])=>{
+        const p1=iso(x1,y1,(layer.zB+layer.zT)/2+floatZ);
+        const p2=iso(x2,y2,(layer.zB+layer.zT)/2+floatZ);
+        ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();
+      });
+    } else if(layer.hollow){
+      // Hollow walls — draw only perimeter
+      const pts=layer.pts;
+      // Outer walls top face
+      ctx.strokeStyle=layer.wc+(0.35+shimmer)+')';ctx.lineWidth=1;
+      ctx.fillStyle=layer.col+'0.06)';
+      // Draw each wall segment as a 3D face
+      for(let j=0;j<pts.length;j++){
+        const a2=pts[j],b2=pts[(j+1)%pts.length];
+        const tl=iso(a2[0],a2[1],layer.zT+floatZ);
+        const tr=iso(b2[0],b2[1],layer.zT+floatZ);
+        const bl=iso(a2[0],a2[1],layer.zB+floatZ);
+        const br=iso(b2[0],b2[1],layer.zB+floatZ);
+        ctx.beginPath();ctx.moveTo(tl.x,tl.y);ctx.lineTo(tr.x,tr.y);ctx.lineTo(br.x,br.y);ctx.lineTo(bl.x,bl.y);ctx.closePath();
+        ctx.globalAlpha=a*(0.12+shimmer);ctx.fill();
+        ctx.globalAlpha=a*(0.3+shimmer);ctx.stroke();
+      }
+    } else {
+      // Solid box
+      const pts=layer.pts;
+      const drawFace=(pts2,z,amod)=>{
+        const corners=pts2.map(p=>iso(p[0],p[1],z+floatZ));
+        ctx.beginPath();ctx.moveTo(corners[0].x,corners[0].y);
+        corners.forEach(c=>ctx.lineTo(c.x,c.y));ctx.closePath();
+        ctx.globalAlpha=a*(amod+shimmer);ctx.fill();ctx.globalAlpha=a*(amod+shimmer+.1);ctx.stroke();
+      };
+      ctx.fillStyle=layer.col+'0.18)';ctx.strokeStyle=layer.wc+'0.45)';ctx.lineWidth=.8;
+      drawFace(pts,layer.zT,.18);
+      drawFace(pts,layer.zB,.10);
+      // vertical edges
+      pts.forEach(p=>{
+        const top2=iso(p[0],p[1],layer.zT+floatZ);
+        const bot2=iso(p[0],p[1],layer.zB+floatZ);
+        ctx.globalAlpha=a*.25;ctx.strokeStyle=layer.wc+'0.4)';ctx.lineWidth=.7;
+        ctx.beginPath();ctx.moveTo(top2.x,top2.y);ctx.lineTo(bot2.x,bot2.y);ctx.stroke();
+      });
+    }
+
+    // Layer label on explode
+    if(explodeFrac>0.3 && i<5){
+      const labelPt=iso(9.5,3,layer.zB+floatZ+(layer.zT-layer.zB)/2);
+      ctx.globalAlpha=a*clamp((explodeFrac-.3)/.5,0,1)*.5;
+      ctx.strokeStyle=layer.wc+'0.5)';ctx.lineWidth=.5;
+      const lp2=iso(7.8,3,layer.zB+floatZ+(layer.zT-layer.zB)/2);
+      ctx.beginPath();ctx.moveTo(lp2.x,lp2.y);ctx.lineTo(labelPt.x+10,labelPt.y);ctx.stroke();
+      ctx.fillStyle=layer.wc+'0.8)';
+      ctx.font='500 '+Math.max(8,scale*4)+'px Space Grotesk,sans-serif';
+      ctx.textAlign='left';ctx.textBaseline='middle';
+      const LABELS=['Cimientos','Steel Frame','Cerramientos','Cubierta','Terminaciones'];
+      ctx.fillText(LABELS[i],labelPt.x+14,labelPt.y);
+    }
+    ctx.restore();
+  });
+
+  // Dimension lines & measurement overlay
+  ctx.globalAlpha=a*.12;
+  ctx.strokeStyle='rgba(212,98,42,1)';ctx.lineWidth=.6;ctx.setLineDash([4,10]);
+  const dm1=iso(-1.5,3,0),dm2=iso(-1.5,3,7);
+  ctx.beginPath();ctx.moveTo(dm1.x,dm1.y);ctx.lineTo(dm2.x,dm2.y);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.globalAlpha=a*.18;ctx.fillStyle='rgba(255,138,76,1)';
+  ctx.font='500 '+Math.max(7,Math.min(W,H)*.012)+'px DM Mono,monospace';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('7.00m',(dm1.x+dm2.x)/2-20,(dm1.y+dm2.y)/2);
+
+  // Grid dots behind
+  ctx.globalAlpha=a*.06;ctx.fillStyle='rgba(212,98,42,1)';
+  const gs=Math.max(25,Math.min(45,W/22));
+  for(let x=gs;x<W;x+=gs)for(let y=gs;y<H;y+=gs){ctx.beginPath();ctx.arc(x,y,.7,0,Math.PI*2);ctx.fill()}
+
+  // Blueprint corner marks
+  [[.04,.06],[.96,.06],[.04,.96],[.96,.96]].forEach(([fx,fy])=>{
+    const px=fx*W,py=fy*H,sz=16;
+    ctx.globalAlpha=a*.08;ctx.strokeStyle='rgba(212,98,42,1)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(px-sz,py);ctx.lineTo(px,py);ctx.lineTo(px,py-sz);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(px+sz,py);ctx.lineTo(px,py);ctx.lineTo(px,py+sz);ctx.stroke();
+  });
+
+  ctx.restore();
+}
+
+// ─────────────────────────────────────────
+//  WORLD 2: OP — Room that materializes
+//  Isometric room where furniture appears
+//  layer by layer with material swatches
+// ─────────────────────────────────────────
+let opState={};
+function buildOp(){
+  opState={
+    phase:0,
+    furnitures:[
+      {name:'Sofa',  pts:[[1,1],[4,1],[4,2.5],[1,2.5]], z:0, h:.8, col:'rgba(184,146,74,', arrive:0},
+      {name:'Mesa',  pts:[[2,3],[4,3],[4,4.5],[2,4.5]], z:0, h:.5, col:'rgba(160,120,60,', arrive:.5},
+      {name:'Cama',  pts:[[5,.5],[8,.5],[8,3.5],[5,3.5]],z:0,h:.6,col:'rgba(200,160,90,', arrive:1},
+      {name:'Lampara',pts:[[.8,3.5],[1.4,3.5],[1.4,4.2],[.8,4.2]],z:0,h:2.5,col:'rgba(230,190,110,',arrive:1.5},
+      {name:'Alfombra',pts:[[1.2,1.2],[4.5,1.2],[4.5,3],[1.2,3]],z:0,h:.04,col:'rgba(150,110,50,',arrive:.2},
+    ],
+    swatches:[
+      {c:'#C9A96E',x:.82,y:.22,ph:0},
+      {c:'#8B6040',x:.88,y:.34,ph:1},
+      {c:'#D4B896',x:.78,y:.46,ph:2},
+      {c:'#6B4F3A',x:.86,y:.58,ph:3},
+      {c:'#E8D5B7',x:.80,y:.70,ph:4},
+    ],
+    scanLine:0,
+    roomPts:[[0,0],[9,0],[9,6],[0,6]]
+  };
+}
+function drawOp(a){
+  if(a<0.01)return;
+  ctx.save();ctx.globalAlpha=a;
+
+  opState.phase+=.006;
+  const ph=opState.phase;
+  const cx=W*.48,cy=H*.52,sc=Math.min(W,H)*.0026;
+
+  function iso(gx,gy,gz){return{x:cx+(gx-gy)*sc*18,y:cy+(gx+gy)*sc*10-gz*sc*16}}
+
+  // Floor grid
+  const rp=opState.roomPts;
+  ctx.strokeStyle='rgba(184,146,74,.07)';ctx.lineWidth=.5;
+  for(let x=0;x<=9;x++){const p1=iso(x,0,0),p2=iso(x,6,0);ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke()}
+  for(let y=0;y<=6;y++){const p1=iso(0,y,0),p2=iso(9,y,0);ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke()}
+
+  // Floor slab
+  ctx.fillStyle='rgba(184,146,74,.06)';ctx.strokeStyle='rgba(184,146,74,.12)';ctx.lineWidth=.8;
+  const floorPts=rp.map(p=>iso(p[0],p[1],0));
+  ctx.beginPath();floorPts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fill();ctx.stroke();
+
+  // Walls (back two)
+  [[0,0,0,6],[0,0,9,0]].forEach(([x1,y1,x2,y2])=>{
+    const h=4;
+    const a1=iso(x1,y1,0),b1=iso(x2,y2,0),a2=iso(x1,y1,h),b2=iso(x2,y2,h);
+    ctx.fillStyle='rgba(184,146,74,.04)';ctx.strokeStyle='rgba(184,146,74,.1)';ctx.lineWidth=.7;
+    ctx.beginPath();ctx.moveTo(a1.x,a1.y);ctx.lineTo(b1.x,b1.y);ctx.lineTo(b2.x,b2.y);ctx.lineTo(a2.x,a2.y);ctx.closePath();
+    ctx.fill();ctx.stroke();
+  });
+
+  // Furniture — appears over time
+  opState.furnitures.forEach((f,i)=>{
+    const appear=clamp((ph-f.arrive*1.5)/2,0,1);
+    if(appear<0.01)return;
+    ctx.globalAlpha=a*appear;
+    const top=f.pts.map(p=>iso(p[0],p[1],f.h));
+    const bot=f.pts.map(p=>iso(p[0],p[1],0));
+    // Top face
+    ctx.fillStyle=f.col+'0.18)';ctx.strokeStyle=f.col+'0.5)';ctx.lineWidth=.8;
+    ctx.beginPath();top.forEach((p,i2)=>i2?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fill();ctx.stroke();
+    // Vertical faces
+    for(let j=0;j<f.pts.length;j++){
+      const t1=top[j],t2=top[(j+1)%f.pts.length];
+      const b1=bot[j],b2=bot[(j+1)%f.pts.length];
+      ctx.fillStyle=f.col+'0.09)';
+      ctx.beginPath();ctx.moveTo(t1.x,t1.y);ctx.lineTo(t2.x,t2.y);ctx.lineTo(b2.x,b2.y);ctx.lineTo(b1.x,b1.y);ctx.closePath();ctx.fill();ctx.stroke();
+    }
+    // Label
+    const ctr=iso(f.pts.reduce((s,p)=>s+p[0],0)/f.pts.length,f.pts.reduce((s,p)=>s+p[1],0)/f.pts.length,f.h+.3);
+    ctx.globalAlpha=a*appear*.35;ctx.fillStyle=f.col+'0.9)';
+    ctx.font='500 '+Math.max(7,sc*3.5)+'px Space Grotesk,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';
+    ctx.fillText(f.name,ctr.x,ctr.y);
+  });
+
+  // Color swatches floating
+  opState.swatches.forEach(sw=>{
+    sw.ph+=.012;
+    const fy=Math.sin(sw.ph)*.016;
+    const px=sw.x*W,py=(sw.y+fy)*H;
+    const r=12+3*Math.sin(sw.ph*.8);
+    ctx.globalAlpha=a*.25;ctx.fillStyle=sw.c;ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=a*.08;ctx.strokeStyle=sw.c;ctx.lineWidth=.5;
+    ctx.beginPath();ctx.moveTo(px+r,py);ctx.lineTo(px+r+22,py);ctx.stroke();
+    ctx.globalAlpha=a*.15;ctx.fillStyle=sw.c;
+    ctx.font='9px DM Mono,monospace';ctx.textAlign='left';ctx.textBaseline='middle';
+    ctx.fillText(sw.c,px+r+6,py);
+  });
+
+  // Scan line (interior planning)
+  opState.scanLine=(opState.scanLine+.004)%1;
+  const sy=H*(.2+opState.scanLine*.6);
+  ctx.globalAlpha=a*.06;ctx.strokeStyle='rgba(184,146,74,1)';ctx.lineWidth=1;
+  ctx.setLineDash([8,20]);ctx.beginPath();ctx.moveTo(0,sy);ctx.lineTo(W,sy);ctx.stroke();ctx.setLineDash([]);
+
+  // Perspective ruler left
+  ctx.globalAlpha=a*.1;ctx.strokeStyle='rgba(184,146,74,1)';ctx.lineWidth=.6;
+  for(let i=0;i<8;i++){
+    const y=H*(.15+i*.09);
+    ctx.beginPath();ctx.moveTo(W*.04,y);ctx.lineTo(W*.06+i*3,y);ctx.stroke();
+    ctx.fillStyle='rgba(184,146,74,1)';ctx.font='8px DM Mono,monospace';ctx.textAlign='left';ctx.textBaseline='middle';
+    ctx.fillText(i+'m',W*.065+i*3,y);
+  }
+
+  ctx.restore();
+}
+
+// ─────────────────────────────────────────
+//  WORLD 3: RETYS — Smart Home Circuit Map
+//  Floor plan with circuits lighting up
+//  room by room, LED pulses, data flows
+// ─────────────────────────────────────────
+let retysState={};
+function buildRetys(){
+  const nc=Math.min(18,Math.floor(W/50));
+  const nodes=Array.from({length:nc},()=>({
+    x:rnd(.1,.9),y:rnd(.1,.9),
+    type:['W','S','L','C','T','H'][Math.floor(rnd(0,6))],
+    ph:rnd(0,Math.PI*2),sp:rnd(.015,.03),
+    pulseR:rnd(0,20),active:Math.random()>.3,sz:rnd(4,7)
+  }));
+  const edges=[];
+  nodes.forEach((a,i)=>nodes.forEach((b,j)=>{
+    if(i>=j)return;
+    const d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(d<.28)edges.push({a:i,b:j,ph:rnd(0,Math.PI*2),t:rnd(0,1)});
+  }));
+  const packets=Array.from({length:Math.min(14,edges.length)},(_,i)=>({edge:i%Math.max(1,edges.length),t:rnd(0,1),sp:rnd(.005,.01)}));
+  const leds=Array.from({length:35},()=>({x:rnd(.6,.95),y:rnd(.05,.5),r:rnd(1.5,3.5),ph:rnd(0,Math.PI*2),sp:rnd(.04,.1),hue:[140,160,120,180,100][Math.floor(rnd(0,5))]}));
+  const traces=Array.from({length:10},(_,i)=>({x1:rnd(0,.5),y1:.08+i*.082,len:rnd(.25,.5),ph:rnd(0,Math.PI*2),prog:rnd(0,1)}));
+  // Floor plan rooms
+  const rooms=[
+    {label:'Living',pts:[[.08,.12],[.45,.12],[.45,.42],[.08,.42]],col:'rgba(42,107,74,'},
+    {label:'Cocina',pts:[[.08,.44],[.28,.44],[.28,.62],[.08,.62]],col:'rgba(42,150,74,'},
+    {label:'Dorm1', pts:[[.46,.12],[.70,.12],[.70,.40],[.46,.40]],col:'rgba(42,107,100,'},
+    {label:'Bano',  pts:[[.30,.44],[.45,.44],[.45,.62],[.30,.62]],col:'rgba(42,80,74,'},
+    {label:'Dorm2', pts:[[.46,.42],[.70,.42],[.70,.65],[.46,.65]],col:'rgba(42,120,80,'},
+  ];
+  retysState={nodes,edges,packets,leds,traces,rooms,scanA:0,roomPulse:0,roomPulseIdx:0};
+}
+function drawRetys(a){
+  if(a<0.01)return;
+  ctx.save();ctx.globalAlpha=a;
+
+  retysState.scanA+=.011;
+  retysState.roomPulse+=.012;
+  if(retysState.roomPulse>Math.PI*2){
+    retysState.roomPulse=0;
+    retysState.roomPulseIdx=(retysState.roomPulseIdx+1)%retysState.rooms.length;
+  }
+
+  // ── Floor plan ──
+  retysState.rooms.forEach((rm,ri)=>{
+    const isPulsing=ri===retysState.roomPulseIdx;
+    const pulse=(Math.sin(retysState.roomPulse)+1)/2;
+    const [x1,y1]=rm.pts[0],[x2,y2]=rm.pts[2];
+    const px=x1*W,py=y1*H,pw=(x2-x1)*W,ph2=(y2-y1)*H;
+    ctx.globalAlpha=a*(isPulsing?0.12+pulse*0.1:0.04);
+    ctx.fillStyle=rm.col+'1)';ctx.fillRect(px,py,pw,ph2);
+    ctx.globalAlpha=a*(isPulsing?0.4:0.12);
+    ctx.strokeStyle=rm.col+'1)';ctx.lineWidth=isPulsing?1.2:.6;
+    ctx.strokeRect(px,py,pw,ph2);
+    // Room label
+    ctx.globalAlpha=a*(isPulsing?0.5:0.15);
+    ctx.fillStyle=rm.col+'1)';
+    ctx.font='600 '+Math.max(8,W*.011)+'px Space Grotesk,sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(rm.label,(x1+x2)/2*W,(y1+y2)/2*H);
+    // Smart icon in room
+    if(isPulsing){
+      ctx.globalAlpha=a*pulse*.4;
+      ctx.font=Math.max(12,W*.02)+'px sans-serif';
+      ctx.fillText('&#128161;',(x1+x2)/2*W+20,(y1+y2)/2*H);
+    }
+  });
+
+  // ── PCB Traces ──
+  retysState.traces.forEach(tr=>{
+    tr.ph+=.01;tr.prog=(tr.prog+.004)%1.5;
+    const prog=Math.min(tr.prog,1);
+    const gw=(Math.sin(tr.ph)+1)/2;
+    const x1=tr.x1*W,y1=tr.y1*H,x2=(tr.x1+tr.len)*W;
+    ctx.globalAlpha=a*.05;ctx.strokeStyle='#2A6B4A';ctx.lineWidth=.8;
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y1);ctx.stroke();
+    ctx.globalAlpha=a*(0.1+.07*gw);ctx.strokeStyle='rgba(74,202,138,1)';ctx.lineWidth=1.1;
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1+(x2-x1)*prog,y1);ctx.stroke();
+    ctx.globalAlpha=a*.12;ctx.fillStyle='#4ACA8A';
+    ctx.beginPath();ctx.arc(x1,y1,2,0,Math.PI*2);ctx.fill();
+  });
+
+  // ── Edges ──
+  retysState.edges.forEach(e=>{
+    e.ph+=.008;
+    const na=retysState.nodes[e.a],nb=retysState.nodes[e.b];
+    const gw=(Math.sin(e.ph)+1)/2;
+    ctx.globalAlpha=a*(0.05+.04*gw);
+    ctx.strokeStyle='rgba(42,107,74,.8)';ctx.lineWidth=.7;
+    ctx.beginPath();ctx.moveTo(na.x*W,na.y*H);ctx.lineTo(nb.x*W,nb.y*H);ctx.stroke();
+  });
+
+  // ── Packets ──
+  retysState.packets.forEach(pk=>{
+    pk.t+=pk.sp;
+    if(pk.t>1){pk.t=0;pk.edge=Math.floor(rnd(0,retysState.edges.length))}
+    const e=retysState.edges[pk.edge];if(!e)return;
+    const na=retysState.nodes[e.a],nb=retysState.nodes[e.b];
+    const px=na.x*W+(nb.x*W-na.x*W)*pk.t;
+    const py=na.y*H+(nb.y*H-na.y*H)*pk.t;
+    ctx.globalAlpha=a*(0.3+.2*Math.sin(pk.t*Math.PI));
+    ctx.fillStyle='#4ACA8A';ctx.beginPath();ctx.arc(px,py,2.5,0,Math.PI*2);ctx.fill();
+  });
+
+  // ── Nodes ──
+  retysState.nodes.forEach(n=>{
+    n.ph+=n.sp;
+    if(n.pulseR<22&&n.active)n.pulseR+=.35;else if(n.pulseR>=22)n.pulseR=0;
+    const gw=(Math.sin(n.ph)+1)/2,px=n.x*W,py=n.y*H;
+    if(n.active&&n.pulseR>0){
+      ctx.globalAlpha=a*.15*(1-n.pulseR/22);
+      ctx.strokeStyle='rgba(74,202,138,1)';ctx.lineWidth=1;
+      ctx.beginPath();ctx.arc(px,py,n.pulseR,0,Math.PI*2);ctx.stroke();
+    }
+    ctx.globalAlpha=a*(0.25+.12*gw);
+    ctx.fillStyle=n.active?'rgba(74,202,138,1)':'rgba(42,107,74,1)';
+    ctx.beginPath();ctx.arc(px,py,n.sz,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=a*(0.45+.18*gw);ctx.strokeStyle=n.active?'#4ACA8A':'#2A6B4A';ctx.lineWidth=1;
+    ctx.beginPath();ctx.arc(px,py,n.sz,0,Math.PI*2);ctx.stroke();
+    ctx.globalAlpha=a*.3;ctx.fillStyle='#fff';
+    ctx.font='700 '+(n.sz*.9)+'px DM Mono,monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(n.type,px,py+.5);
+  });
+
+  // ── LED array ──
+  retysState.leds.forEach(led=>{
+    led.ph+=led.sp;
+    const gw=(Math.sin(led.ph)+1)/2;
+    ctx.globalAlpha=a*(0.15+.22*gw);
+    ctx.fillStyle='hsla('+led.hue+',65%,55%,1)';
+    ctx.beginPath();ctx.arc(led.x*W,led.y*H,led.r*(0.7+.3*gw),0,Math.PI*2);ctx.fill();
+  });
+
+  // ── Cam sweep ──
+  const scx=W*.78,scy=H*.78,scr=Math.min(W,H)*.09;
+  ctx.globalAlpha=a*.05;ctx.strokeStyle='#4ACA8A';ctx.lineWidth=.8;
+  ctx.beginPath();ctx.arc(scx,scy,scr,0,Math.PI*2);ctx.stroke();
+  ctx.globalAlpha=a*.07;ctx.fillStyle='rgba(74,202,138,.12)';
+  ctx.beginPath();ctx.moveTo(scx,scy);ctx.arc(scx,scy,scr,retysState.scanA-.35,retysState.scanA);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#4ACA8A';ctx.lineWidth=.9;
+  ctx.beginPath();ctx.moveTo(scx,scy);ctx.lineTo(scx+Math.cos(retysState.scanA)*scr,scy+Math.sin(retysState.scanA)*scr);ctx.stroke();
+
+  ctx.restore();
+}
+
+// ─────────────────────────────────────────
+//  RENDER LOOP
+// ─────────────────────────────────────────
+function render(){
+  ctx.clearRect(0,0,W,H);
+  t+=.008;
+  ['sofi','op','retys'].forEach(w=>{currA[w]=lerp(currA[w],targetA[w],.038)});
+  drawSofi(currA.sofi);
+  drawOp(currA.op);
+  drawRetys(currA.retys);
+
+  // Scroll dimming
+  const sf=clamp(window.scrollY/(window.innerHeight*1.2),.0,.7);
+  document.getElementById('stage').style.opacity=clamp(1-sf*.6,.3,1);
+
+  requestAnimationFrame(render);
+}
+
+// ─────────────────────────────────────────
+//  RIPPLE TRANSITION
+// ─────────────────────────────────────────
+const ripSty=document.createElement('style');
+ripSty.textContent='@keyframes ripOut{from{width:0;height:0;opacity:1}to{width:250vmax;height:250vmax;opacity:0}}';
+document.head.appendChild(ripSty);
+
+function switchWorld(w){
+  if(world===w)return;
+  world=w;
+  ['sofi','op','retys'].forEach(k=>targetA[k]=0);
+  targetA[w]=1;
+}
+
+// ─────────────────────────────────────────
+//  UI
+// ─────────────────────────────────────────
+function switchV(v,btn){
+  document.querySelectorAll('.v-pill').forEach(p=>p.className='v-pill');
+  btn.classList.add('active-'+v);
+  document.querySelectorAll('.v-panel').forEach(p=>p.classList.remove('visible'));
+  document.getElementById(v+'-panel').classList.add('visible');
+  switchWorld(v);
+  setTimeout(()=>document.getElementById(v+'-panel').scrollIntoView({behavior:'smooth',block:'start'}),80);
+}
+function toggleFaq(el){
+  const item=el.parentElement;
+  const was=item.classList.contains('open');
+  item.parentElement.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+  if(!was)item.classList.add('open');
+}
+
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',window.scrollY>40));
+
+const obs=new IntersectionObserver(entries=>entries.forEach((e,i)=>{if(e.isIntersecting)setTimeout(()=>e.target.classList.add('visible'),i*100)}),{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}}));
+
+// INIT
+resize();buildSofi();buildOp();buildRetys();
+render();
+</script>
+</body>
+</html>
